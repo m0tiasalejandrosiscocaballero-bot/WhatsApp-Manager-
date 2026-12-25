@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d14">
+<title>MESSAGE CONTROL</title>
+<style>
+:root{color-scheme:dark;--bg:#090d14;--panel:#111a26;--panel2:#172333;--line:#26384b;--text:#edf5ff;--muted:#91a4ba;--cyan:#63d8ff;--green:#31d28a;--red:#ff6d7e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#15314a 0,transparent 38%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:26px 20px 18px;border-bottom:1px solid var(--line);background:#0b111bd9;position:sticky;top:0;backdrop-filter:blur(16px);z-index:2}
+.brand{display:flex;align-items:center;gap:11px}.orb{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,#b5f1ff 0,#39b9e8 24%,#123b5a 62%,#09121e 70%);box-shadow:0 0 25px #36b8ee66}
+h1{font-size:17px;letter-spacing:2px;margin:0}.sub{color:var(--muted);font-size:11px;letter-spacing:1.4px;margin-top:4px}
+main{max-width:720px;margin:auto;padding:18px 16px 50px}.status{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}.pill{border:1px solid var(--line);background:#101a26;border-radius:30px;padding:7px 11px;color:var(--muted);font-size:12px}.pill b{color:var(--green)}
+h2{font-size:15px;letter-spacing:1px;margin:22px 0 12px}.card{background:linear-gradient(145deg,#142131,#0f1722);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:14px;box-shadow:0 12px 35px #0002}
+label{display:block;color:#a9bdd1;font-size:12px;margin:12px 0 7px}input,textarea,select{width:100%;background:#09121d;border:1px solid #2a4055;border-radius:11px;color:var(--text);padding:12px;font:inherit;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--cyan)}textarea{min-height:105px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modes{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mode{border:1px solid var(--line);border-radius:12px;padding:11px;background:#0b1420}.mode input{width:auto;margin-right:6px}.mode strong{font-size:13px}.mode small{display:block;color:var(--muted);font-size:11px;margin:5px 0 0 22px;line-height:1.35}
+button{border:0;border-radius:12px;padding:13px 15px;font-weight:700;font-size:14px;cursor:pointer}.primary{width:100%;background:linear-gradient(90deg,#3abde8,#65e0ee);color:#06111a;margin-top:15px}.secondary{background:#1b2b3c;color:var(--text);border:1px solid #334b61}.danger{background:#321c29;color:#ff9eac;border:1px solid #673342}.item{padding:14px;border:1px solid var(--line);border-radius:13px;background:#0d1723;margin:10px 0}.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:center}.who{font-weight:700}.when{font-size:12px;color:var(--cyan)}.message{color:#c3d0de;font-size:13px;white-space:pre-wrap;margin:10px 0;line-height:1.45}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{font-size:12px;padding:10px}.empty{color:var(--muted);text-align:center;padding:24px 8px;font-size:13px}.notice{font-size:12px;line-height:1.5;color:#a9bdd1;background:#101e2b;border-left:3px solid var(--cyan);padding:11px 12px;border-radius:8px;margin-top:12px}.foot{color:#71859b;font-size:11px;text-align:center;margin:25px 0}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="orb"></div><div><h1>MESSAGE CONTROL</h1><div class="sub">WHATSAPP · PERSONAL MESSAGE MANAGER</div></div></div></header>
+<main>
+<div class="status"><span class="pill">SISTEMA <b>● LOCAL</b></span><span class="pill">MENSAJES <b id="count">0</b></span><span class="pill">MODO <b>PREPARACIÓN</b></span></div>
+<section class="card">
+<h2>＋ PROGRAMAR MENSAJE</h2>
+<label for="name">Nombre del contacto</label><input id="name" placeholder="Ej. Ana">
+<label for="phone">Número de WhatsApp (formato internacional)</label><input id="phone" type="tel" inputmode="tel" placeholder="595XXXXXXXXX">
+<label for="message">Mensaje</label><textarea id="message" placeholder="Escribe el mensaje que quieres enviar..."></textarea>
+<div class="grid">
+<div><label for="date">Fecha</label><input id="date" type="date"></div>
+<div><label for="time">Hora</label><input id="time" type="time"></div>
+</div>
+<label>Modalidad</label>
+<div class="modes">
+<label class="mode"><input type="radio" name="mode" value="confirm" checked><strong>Confirmación</strong><small>Te avisa y tú pulsas Enviar en WhatsApp.</small></label>
+<label class="mode"><input type="radio" name="mode" value="auto"><strong>Automatización</strong><small>Preparado para conectarlo a Atajos; WhatsApp puede exigir confirmación.</small></label>
+</div>
+<button class="primary" id="save">GUARDAR MENSAJE PROGRAMADO</button>
+<div class="notice">Esta primera versión guarda los mensajes en este iPhone/navegador. No envía mensajes por sí sola ni genera notificaciones si está cerrada. La conexión con Atajos y los avisos programados será la siguiente etapa.</div>
+</section>
+<section>
+<h2>◷ COLA DE MENSAJES</h2>
+<div id="list"></div>
+</section>
+<div class="foot">MESSAGE CONTROL · PROTOTIPO 0.1 · Tus datos permanecen en este navegador.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='message-control-v01';
+let messages=JSON.parse(localStorage.getItem(KEY)||'[]');
+const today=new Date();$('date').min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('date').value=$('date').min;
+$('time').value='09:00';
+function save(){localStorage.setItem(KEY,JSON.stringify(messages));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ $('count').textContent=messages.length;
+ const list=$('list');
+ if(!messages.length){list.innerHTML='<div class="card empty">Todavía no hay mensajes programados.<br>Tu próxima misión empieza arriba.</div>';return}
+ messages.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ list.innerHTML=messages.map(m=>`<article class="item"><div class="itemtop"><span class="who">${esc(m.name||m.phone)}</span><span class="when">${esc(m.date)} · ${esc(m.time)}</span></div><div class="message">${esc(m.message)}</div><div class="itemtop"><span class="pill">${m.mode==='auto'?'AUTOMATIZACIÓN':'CONFIRMACIÓN'}</span><span class="pill">${m.sent?'MARCADO ENVIADO':'PENDIENTE'}</span></div><div class="actions" style="margin-top:11px"><button class="secondary" onclick="openWA('${m.id}')">ABRIR WHATSAPP</button><button class="secondary" onclick="markSent('${m.id}')">MARCAR ENVIADO</button><button class="danger" onclick="removeMsg('${m.id}')">ELIMINAR</button></div></article>`).join('');
+}
+$('save').addEventListener('click',()=>{
+ const name=$('name').value.trim(),phone=$('phone').value.replace(/\D/g,''),message=$('message').value.trim(),date=$('date').value,time=$('time').value,mode=document.querySelector('input[name=mode]:checked').value;
+ if(!phone||!message||!date||!time){alert('Completa número, mensaje, fecha y hora.');return}
+ if(phone.length<8){alert('Revisa el número en formato internacional, sin +, espacios ni guiones.');return}
+ messages.push({id:Date.now().toString(),name,phone,message,date,time,mode,sent:false});
+ save();$('name').value='';$('phone').value='';$('message').value='';
+});
+window.openWA=id=>{const m=messages.find(x=>x.id===id);if(!m)return;location.href='https://wa.me/'+m.phone+'?text='+encodeURIComponent(m.message)};
+window.markSent=id=>{const m=messages.find(x=>x.id===id);if(m){m.sent=true;save()}};
+window.removeMsg=id=>{if(confirm('¿Eliminar este mensaje programado?')){messages=messages.filter(x=>x.id!==id);save()}};
+render();
+</script>
+</body></html>
