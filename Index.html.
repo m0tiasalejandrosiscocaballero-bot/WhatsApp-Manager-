@@ -1,64 +1,31 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09070f">
-<title>MESSAGE CONTROL V2</title>
+<title>MESSAGE CONTROL V2.1</title>
 <style>
-:root{
- --bg:#09070f;--panel:#160f1e;--panel2:#211329;
- --line:#40243f;--red:#ff315f;--pink:#ff477a;
- --purple:#a855f7;--text:#f5eff8;--muted:#b49bb8;
- --green:#48e0a0;--yellow:#ffd166;
-}
+:root{--bg:#09070f;--panel:#160f1e;--panel2:#211329;--line:#40243f;--red:#ff315f;--pink:#ff477a;--purple:#a855f7;--text:#f5eff8;--muted:#b49bb8;--green:#48e0a0;--yellow:#ffd166;color-scheme:dark}
 *{box-sizing:border-box}
-body{
- margin:0;background:
- radial-gradient(ellipse at 90% 0%,#44133155,transparent 38%),
- radial-gradient(ellipse at 0% 60%,#34134a33,transparent 40%),var(--bg);
- color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
- min-height:100vh;
-}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:radial-gradient(ellipse at 90% 0%,#44133155,transparent 38%),radial-gradient(ellipse at 0% 60%,#34134a33,transparent 40%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
 button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-header{
- position:sticky;top:0;z-index:10;padding:17px 17px 13px;
- background:#0c0813ee;backdrop-filter:blur(18px);
- border-bottom:1px solid var(--line);
-}
+button,a.btn{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:10;padding:17px 17px 13px;padding-top:calc(17px + env(safe-area-inset-top,0px));background:#0c0813ee;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:11px}
-.logo{
- width:40px;height:40px;border-radius:12px;
- display:grid;place-items:center;
- background:linear-gradient(135deg,var(--red),#871c92);
- box-shadow:0 0 22px #ff315f55;font-size:21px;
-}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--red),#871c92);box-shadow:0 0 22px #ff315f55;font-size:21px}
 .brand h1{font-size:16px;letter-spacing:2px;margin:0}
 .brand small{display:block;color:var(--pink);font-size:9px;letter-spacing:1.6px;margin-top:4px}
 .headerline{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .online{font-size:10px;color:var(--green);letter-spacing:1px}
-main{max-width:760px;margin:auto;padding:17px 15px 105px}
+main{max-width:760px;margin:auto;padding:17px 15px calc(105px + env(safe-area-inset-bottom,0px))}
 h2{font-size:15px;letter-spacing:1px;margin:8px 0 14px}
 h3{font-size:13px;margin:0 0 12px}
-.muted{color:var(--muted)}
-.small{font-size:11px}
-.card{
- background:linear-gradient(145deg,#1d1225,#110d18);
- border:1px solid var(--line);border-radius:17px;padding:16px;
- margin-bottom:14px;box-shadow:0 12px 30px #0003;
-}
-.hero{
- background:linear-gradient(130deg,#321126,#170d22 70%);
- border:1px solid #85304f;border-radius:19px;padding:19px;
- margin-bottom:17px;position:relative;overflow:hidden;
-}
-.hero:after{
- content:"";position:absolute;width:140px;height:140px;
- right:-65px;top:-65px;border-radius:50%;
- border:1px solid #ff477a55;box-shadow:0 0 40px #ff315f22;
-}
+.muted{color:var(--muted)}.small{font-size:11px}
+.card{background:linear-gradient(145deg,#1d1225,#110d18);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:14px;box-shadow:0 12px 30px #0003}
+.hero{background:linear-gradient(130deg,#321126,#170d22 70%);border:1px solid #85304f;border-radius:19px;padding:19px;margin-bottom:17px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:140px;height:140px;right:-65px;top:-65px;border-radius:50%;border:1px solid #ff477a55;box-shadow:0 0 40px #ff315f22;pointer-events:none}
 .eyebrow{color:var(--pink);font-size:10px;letter-spacing:2px}
 .hero h2{font-size:24px;margin:10px 0 5px;letter-spacing:1px}
 .hero p{font-size:12px;color:#d1b8d1;line-height:1.5;margin:0}
@@ -69,124 +36,70 @@ h3{font-size:13px;margin:0 0 12px}
 .stat .symbol{color:var(--pink);font-size:17px}
 .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
 label{display:block;font-size:12px;color:#d5bfd7;margin:13px 0 7px}
-input,textarea,select{
- width:100%;padding:12px;border-radius:11px;
- border:1px solid #52334f;background:#0d0913;color:var(--text);
- outline:none;min-width:0;
-}
+input,textarea,select{width:100%;padding:12px;border-radius:11px;border:1px solid #52334f;background:#0d0913;color:var(--text);outline:none;min-width:0;font-size:16px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-height:46px}
 input:focus,textarea:focus,select:focus{border-color:var(--pink);box-shadow:0 0 0 2px #ff477a22}
 textarea{min-height:100px;resize:vertical}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.mode{
- border:1px solid var(--line);border-radius:12px;
- padding:12px;background:#100b17;
-}
+.mode{border:1px solid var(--line);border-radius:12px;padding:12px;background:#100b17}
 .mode input{width:auto;margin-right:5px}
 .mode strong{font-size:12px}
 .mode small{display:block;color:var(--muted);font-size:10px;line-height:1.4;margin:7px 0 0 20px}
-.btn{
- border:1px solid var(--line);background:#24142a;color:var(--text);
- border-radius:11px;padding:11px 13px;font-size:12px;font-weight:750;
-}
-.btn.primary{
- background:linear-gradient(90deg,#ff315f,#b52b9d);
- border:0;color:white;box-shadow:0 5px 18px #ff315f33;
-}
+.btn{border:1px solid var(--line);background:#24142a;color:var(--text);border-radius:11px;padding:11px 13px;font-size:12px;font-weight:750;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.primary{background:linear-gradient(90deg,#ff315f,#b52b9d);border:0;color:white;box-shadow:0 5px 18px #ff315f33}
 .btn.secondary{background:#21152b}
 .btn.danger{background:#321321;color:#ff9eae;border-color:#79334d}
 .btn.full{width:100%;margin-top:15px;padding:14px}
 .btn:active{transform:scale(.98)}
-.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
-.actions .btn{flex:1}
-.bottomnav{
- position:fixed;bottom:0;left:0;right:0;z-index:20;
- background:#100b17f5;backdrop-filter:blur(18px);
- border-top:1px solid var(--line);
- display:grid;grid-template-columns:repeat(5,1fr);
- padding:8px 3px max(9px,env(safe-area-inset-bottom));
-}
-.navbtn{
- border:0;background:none;color:#927a98;
- display:flex;flex-direction:column;align-items:center;gap:5px;
- font-size:9px;padding:5px 1px;
-}
+.btn:focus-visible,.navbtn:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions .primary{grid-column:1/-1}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:6px}
+.tabs .btn.on{border-color:var(--pink);color:var(--pink)}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#100b17f5;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 3px max(8px,env(safe-area-inset-bottom))}
+.navbtn{border:0;background:none;color:#927a98;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:9px;padding:5px 1px;min-height:52px}
 .navbtn .ico{font-size:19px}
 .navbtn.active{color:var(--pink)}
 .navbtn.active .ico{text-shadow:0 0 12px var(--pink)}
-.page{display:none}
-.page.active{display:block}
-.item{
- border:1px solid var(--line);background:#110c18;
- border-radius:14px;padding:13px;margin:10px 0;
-}
+body.typing .bottomnav{display:none}
+.page{display:none}.page.active{display:block}
+.item{border:1px solid var(--line);background:#110c18;border-radius:14px;padding:13px;margin:10px 0}
 .itemtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .who{font-weight:750;font-size:14px;overflow-wrap:anywhere}
 .when{font-size:11px;color:#ff83a5;text-align:right}
 .message{font-size:12px;line-height:1.5;color:#d4c5d9;white-space:pre-wrap;overflow-wrap:anywhere;margin:11px 0}
-.pill{
- display:inline-block;padding:5px 8px;border-radius:20px;
- background:#27152b;color:#d6b9dc;font-size:9px;
- border:1px solid #503151;
-}
+.stamp{font-size:11px;color:var(--muted);margin-top:8px}
+.pill{display:inline-block;padding:5px 8px;border-radius:20px;background:#27152b;color:#d6b9dc;font-size:9px;border:1px solid #503151}
 .pill.green{color:var(--green);border-color:#286b55}
 .pill.red{color:#ff91aa;border-color:#75334d}
 .pill.yellow{color:var(--yellow);border-color:#79602b}
 .empty{text-align:center;color:var(--muted);padding:25px 10px;font-size:12px}
-.notice{
- border-left:3px solid var(--pink);background:#241322;
- padding:11px;border-radius:8px;color:#d7bfd6;
- font-size:11px;line-height:1.5;margin-top:13px;
-}
+.notice{border-left:3px solid var(--pink);background:#241322;padding:11px;border-radius:8px;color:#d7bfd6;font-size:11px;line-height:1.5;margin-top:13px}
 .search{margin:8px 0 12px}
 .contactrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.avatar{
- flex-shrink:0;width:36px;height:36px;border-radius:50%;
- display:grid;place-items:center;background:#3b1837;color:#ff8bb0;font-weight:bold;
-}
-.contactinfo{flex:1;min-width:0}
+.contactrow .btn{min-width:44px}
+.avatar{flex-shrink:0;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#3b1837;color:#ff8bb0;font-weight:bold}
+.contactinfo{flex:1;min-width:0;overflow-wrap:anywhere}
 .contactinfo strong{display:block;font-size:13px}
 .contactinfo small{color:var(--muted);font-size:11px}
-hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .hidden{display:none!important}
 .foot{text-align:center;color:#806a83;font-size:9px;margin:24px 0}
-#toast{
- position:fixed;left:50%;bottom:85px;transform:translateX(-50%);
- background:#35152c;border:1px solid var(--pink);color:white;
- padding:12px 16px;border-radius:12px;font-size:12px;
- z-index:50;box-shadow:0 5px 25px #0008;
- max-width:90%;text-align:center;display:none;
-}
-@media(max-width:390px){
- main{padding-left:11px;padding-right:11px}
- .grid{grid-template-columns:1fr}
- .actions .btn{font-size:10px;padding:10px 7px}
- .brand h1{font-size:14px}
-}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#35152c;border:1px solid var(--pink);color:white;padding:12px 16px;border-radius:12px;font-size:12px;z-index:50;box-shadow:0 5px 25px #0008;width:max-content;max-width:90%;text-align:center;display:none}
+@media(max-width:390px){main{padding-left:11px;padding-right:11px}.grid{grid-template-columns:1fr}.actions .btn{font-size:11px;padding:10px 7px}.brand h1{font-size:14px}}
 </style>
 </head>
 <body>
 <header>
  <div class="headerline">
-  <div class="brand">
-   <div class="logo">✦</div>
-   <div>
-    <h1>MESSAGE CONTROL</h1>
-    <small>NEURAL COMMUNICATION SYSTEM · V2.0</small>
-   </div>
-  </div>
+  <div class="brand"><div class="logo">✦</div><div><h1>MESSAGE CONTROL</h1><small>NEURAL COMMUNICATION SYSTEM · V2.1</small></div></div>
   <div class="online">● SYSTEM ONLINE</div>
  </div>
 </header>
 
 <main>
-<!-- DASHBOARD -->
 <section class="page active" id="page-home">
- <div class="hero">
-  <div class="eyebrow">CONTROL CENTER / 001</div>
-  <h2>WELCOME BACK.</h2>
-  <p>Tu centro de control personal para organizar y preparar comunicaciones.</p>
- </div>
+ <div class="hero"><div class="eyebrow">CONTROL CENTER / 001</div><h2>WELCOME BACK.</h2><p>Tu centro de control personal para organizar y preparar comunicaciones.</p></div>
  <div class="stats">
   <div class="stat"><div class="symbol">◷</div><div class="number" id="stat-pending">0</div><div class="caption">PENDIENTES</div></div>
   <div class="stat"><div class="symbol">↗</div><div class="number" id="stat-sent">0</div><div class="caption">ENVIADOS</div></div>
@@ -199,7 +112,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
  <div class="notice">Los mensajes se guardan en este navegador. Mantén MESSAGE CONTROL abierta para recibir avisos dentro de la aplicación. No se realizan envíos silenciosos.</div>
 </section>
 
-<!-- COMPOSE -->
 <section class="page" id="page-compose">
  <h2 id="form-heading">＋ NUEVA TRANSMISIÓN</h2>
  <div class="card">
@@ -229,21 +141,26 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
  </div>
 </section>
 
-<!-- QUEUE -->
 <section class="page" id="page-queue">
  <h2>◷ COLA DE TRANSMISIONES</h2>
+ <div class="tabs">
+  <button class="btn" data-view="all">TODOS</button>
+  <button class="btn" data-view="active">ACTIVOS</button>
+  <button class="btn" data-view="history">HISTORIAL</button>
+ </div>
  <input class="search" id="search" placeholder="⌕ Buscar por contacto o mensaje...">
- <select id="filter">
+ <select id="filter" aria-label="Filtrar mensajes">
   <option value="all">Todos los mensajes</option>
+  <option value="active">Activos</option>
   <option value="pending">Pendientes</option>
   <option value="overdue">Vencidos</option>
+  <option value="history">Historial</option>
   <option value="sent">Enviados</option>
   <option value="cancelled">Cancelados</option>
  </select>
  <div id="queue-list"></div>
 </section>
 
-<!-- CONTACTS -->
 <section class="page" id="page-contacts">
  <h2>◉ AGENDA DE CONTACTOS</h2>
  <div class="card">
@@ -258,7 +175,6 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
  <div id="contacts-list"></div>
 </section>
 
-<!-- SETTINGS -->
 <section class="page" id="page-settings">
  <h2>⚙ CONFIGURACIÓN DEL SISTEMA</h2>
  <div class="card">
@@ -271,9 +187,11 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <h3>RESPALDO DE DATOS</h3>
   <p class="muted small">Exporta tus mensajes y contactos en un archivo JSON para guardarlos o transferirlos.</p>
   <button class="btn primary full" id="export">↓ EXPORTAR COPIA DE SEGURIDAD</button>
+  <div class="notice">La copia no está cifrada: contiene teléfonos y mensajes. Guárdala en un lugar privado.</div>
   <label for="import-file">Restaurar una copia de seguridad</label>
   <input type="file" id="import-file" accept=".json,application/json">
   <button class="btn secondary full" id="import">↑ IMPORTAR COPIA</button>
+  <button class="btn secondary full hidden" id="undo-import">↶ DESHACER ÚLTIMA IMPORTACIÓN</button>
  </div>
  <div class="card">
   <h3>ALMACENAMIENTO</h3>
@@ -283,12 +201,12 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
  </div>
  <div class="card">
   <h3>ACERCA DE</h3>
-  <p class="muted small">MESSAGE CONTROL V2.0 · CYBERPUNK EDITION</p>
+  <p class="muted small">MESSAGE CONTROL V2.1 · CYBERPUNK EDITION</p>
   <p class="muted small">Administrador personal de mensajes de WhatsApp. No está afiliado a WhatsApp ni a Meta.</p>
  </div>
 </section>
 
-<div class="foot">MESSAGE CONTROL V2.0 · CYBERPUNK EDITION</div>
+<div class="foot">MESSAGE CONTROL V2.1 · CYBERPUNK EDITION</div>
 </main>
 
 <nav class="bottomnav">
@@ -305,107 +223,119 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 const $=id=>document.getElementById(id);
 const KEY="message-control-v02";
 const OLD_KEY="message-control-v01";
+const UNDO_KEY=KEY+"-preimport";
+const DAMAGED_KEY=KEY+"-damaged";
+const MAX_IMPORT=5*1024*1024;
 
 let messages=[];
 let contacts=[];
 let toastTimer=null;
+let lastSignature="";
+let locked=false;
 
-function readJSON(key,fallback){
- try{
-  const value=JSON.parse(localStorage.getItem(key)||"null");
-  return value===null?fallback:value;
- }catch(e){return fallback}
-}
-
-function cleanPhone(value){
- return String(value||"").replace(/\D/g,"");
-}
-
-function validPhone(value){
- return value.length>=8&&value.length<=15;
-}
-
+function store(key){try{return localStorage.getItem(key)}catch(e){return null}}
+function cleanPhone(value){return String(value||"").replace(/\D/g,"")}
+function validPhone(value){return value.length>=8&&value.length<=15}
+function newId(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)}
 function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
 function notify(text){
  const el=$("toast");
  el.textContent=text;
  el.style.display="block";
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>el.style.display="none",2800);
+ toastTimer=setTimeout(()=>el.style.display="none",Math.max(2800,text.length*60));
 }
-
 function nowParts(){
  const d=new Date();
- const offset=d.getTimezoneOffset()*60000;
- const local=new Date(d.getTime()-offset);
+ const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);
+ return {date:local.toISOString().slice(0,10),time:local.toISOString().slice(11,16)};
+}
+function timestamp(m){return new Date(m.date+"T"+m.time).getTime()}
+function isOverdue(m){return !m.sent&&!m.cancelled&&timestamp(m)<Date.now()}
+function isActive(m){return !m.sent&&!m.cancelled}
+function slot(m){return m.date+"T"+m.time}
+
+/* Solo conserva campos conocidos y con el tipo correcto */
+function normalizeMessage(m){
+ const date=String(m.date||nowParts().date),time=String(m.time||"09:00");
  return {
-  date:local.toISOString().slice(0,10),
-  time:local.toISOString().slice(11,16)
+  id:String(m.id||newId()),
+  name:String(m.name||""),
+  phone:cleanPhone(m.phone),
+  message:String(m.message||""),
+  date,time,
+  mode:m.mode==="auto"?"auto":"confirm",
+  sent:m.sent===true,
+  cancelled:m.cancelled===true&&m.sent!==true,
+  createdAt:Number(m.createdAt)||Date.now(),
+  sentAt:Number(m.sentAt)||0,
+  cancelledAt:Number(m.cancelledAt)||0,
+  remindedFor:String(m.remindedFor||(m.reminded?date+"T"+time:""))
  };
 }
-
-function timestamp(m){
- return new Date(m.date+"T"+m.time+":00").getTime();
+function normalizeContact(c){
+ return {id:String(c.id||newId()),name:String(c.name||""),phone:cleanPhone(c.phone)};
 }
-
-function isOverdue(m){
- return !m.sent&&!m.cancelled&&timestamp(m)<Date.now();
+const isObject=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+function uniqueIds(list){
+ const seen=new Set();
+ list.forEach(x=>{if(seen.has(x.id))x.id=newId();seen.add(x.id)});
+ return list;
 }
-
-function saveData(){
- try{
-  localStorage.setItem(KEY,JSON.stringify({messages,contacts}));
-  renderAll();
- }catch(e){
-  notify("No se pudieron guardar los datos. Comprueba el espacio disponible.");
- }
+function apply(data){
+ messages=uniqueIds(data.messages.filter(isObject).map(normalizeMessage));
+ contacts=uniqueIds((Array.isArray(data.contacts)?data.contacts:[]).filter(isObject).map(normalizeContact));
 }
-
-function migrate(){
- const current=readJSON(KEY,null);
- if(current&&Array.isArray(current.messages)){
-  messages=current.messages;
-  contacts=Array.isArray(current.contacts)?current.contacts:[];
+function persist(){
+ if(locked)return false;
+ try{localStorage.setItem(KEY,JSON.stringify({messages,contacts}));return true}
+ catch(e){return false}
+}
+function load(){
+ const raw=store(KEY);
+ if(raw!==null){
+  try{
+   const data=JSON.parse(raw);
+   if(!data||!Array.isArray(data.messages))throw Error("Formato");
+   apply(data);
+  }catch(e){
+   /* Nunca sobrescribir datos dañados sin guardar antes una copia */
+   try{localStorage.setItem(DAMAGED_KEY,raw)}catch(err){locked=true}
+   messages=[];contacts=[];
+   notify("Los datos guardados estaban dañados. Se apartó una copia sin borrarla.");
+  }
   return;
  }
- const old=readJSON(OLD_KEY,[]);
- if(Array.isArray(old)){
-  messages=old.map(m=>({
-   id:String(m.id||Date.now()+Math.random()),
-   name:String(m.name||""),
-   phone:cleanPhone(m.phone),
-   message:String(m.message||""),
-   date:m.date||nowParts().date,
-   time:m.time||"09:00",
-   mode:m.mode==="auto"?"auto":"confirm",
-   sent:!!m.sent,
-   cancelled:false,
-   createdAt:Date.now()
-  }));
+ try{
+  const old=JSON.parse(store(OLD_KEY)||"[]");
+  if(Array.isArray(old)&&old.length){apply({messages:old,contacts:[]});persist()}
+ }catch(e){notify("No se pudieron leer los datos de la versión 1.")}
+}
+function saveData(){
+ const ok=persist();
+ if(!ok){
+  const raw=store(KEY);
+  try{apply(raw?JSON.parse(raw):{messages:[],contacts:[]})}catch(e){}
+  notify("No se pudieron guardar los cambios. Comprueba el espacio disponible.");
  }
- saveData();
+ renderAll();
+ return ok;
 }
 
 function showPage(page){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- $("page-"+page).classList.add("active");
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));
  document.querySelectorAll(".navbtn").forEach(b=>{
-  b.classList.toggle("active",b.dataset.page===page);
+  const on=b.dataset.page===page;
+  b.classList.toggle("active",on);
+  if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
  });
- if(page==="queue")renderQueue();
- if(page==="contacts")renderContacts();
- if(page==="home")renderDashboard();
+ if(document.activeElement)document.activeElement.blur();
+ renderAll();
  window.scrollTo(0,0);
 }
-
-document.querySelectorAll("[data-page]").forEach(btn=>{
- btn.addEventListener("click",()=>showPage(btn.dataset.page));
-});
+document.querySelectorAll("[data-page]").forEach(btn=>btn.addEventListener("click",()=>showPage(btn.dataset.page)));
 
 function statusOf(m){
  if(m.sent)return {label:"ENVIADO",cls:"green"};
@@ -413,79 +343,87 @@ function statusOf(m){
  if(isOverdue(m))return {label:"VENCIDO",cls:"yellow"};
  return {label:"PENDIENTE",cls:""};
 }
-
+function stampText(m){
+ if(isActive(m))return "";
+ const at=m.sent?m.sentAt:m.cancelledAt;
+ const verb=m.sent?"Enviado":"Cancelado";
+ return verb+(at?" el "+new Date(at).toLocaleString("es",{dateStyle:"medium",timeStyle:"short"}):" (fecha no registrada)");
+}
 function messageCard(m){
- const s=statusOf(m);
+ const s=statusOf(m),id=escapeHTML(m.id);
+ const button=(action,label,cls="secondary")=>`<button class="btn ${cls}" data-action="${action}" data-id="${id}">${label}</button>`;
+ const whatsapp=validPhone(m.phone)
+  ?`<a class="btn primary" href="https://wa.me/${m.phone}?text=${encodeURIComponent(m.message.toWellFormed?m.message.toWellFormed():m.message)}" target="_blank" rel="noopener noreferrer">WHATSAPP</a>`
+  :button("invalid","WHATSAPP","primary");
  return `<article class="item">
-  <div class="itemtop">
-   <span class="who">${escapeHTML(m.name||m.phone)}</span>
-   <span class="when">${escapeHTML(m.date)} · ${escapeHTML(m.time)}</span>
-  </div>
+  <div class="itemtop"><span class="who">${escapeHTML(m.name||m.phone)}</span><span class="when">${escapeHTML(m.date)} · ${escapeHTML(m.time)}</span></div>
   <div class="message">${escapeHTML(m.message)}</div>
-  <div class="itemtop">
-   <span class="pill">${m.mode==="auto"?"AUTOMATIZACIÓN":"CONFIRMACIÓN"}</span>
-   <span class="pill ${s.cls}">${s.label}</span>
-  </div>
+  <div class="itemtop"><span class="pill">${m.mode==="auto"?"AUTOMATIZACIÓN":"CONFIRMACIÓN"}</span><span class="pill ${s.cls}">${s.label}</span></div>
+  ${isActive(m)?"":`<div class="stamp">${escapeHTML(stampText(m))}</div>`}
   <div class="actions">
-   ${!m.sent&&!m.cancelled?`<button class="btn primary" data-action="open" data-id="${escapeHTML(m.id)}">WHATSAPP</button>`:""}
-   ${!m.sent&&!m.cancelled?`<button class="btn secondary" data-action="edit" data-id="${escapeHTML(m.id)}">EDITAR</button>`:""}
-   <button class="btn secondary" data-action="duplicate" data-id="${escapeHTML(m.id)}">DUPLICAR</button>
-   ${!m.sent&&!m.cancelled?`<button class="btn secondary" data-action="sent" data-id="${escapeHTML(m.id)}">ENVIADO</button>`:""}
-   ${!m.sent&&!m.cancelled?`<button class="btn secondary" data-action="cancel" data-id="${escapeHTML(m.id)}">CANCELAR</button>`:""}
-   <button class="btn danger" data-action="delete" data-id="${escapeHTML(m.id)}">ELIMINAR</button>
+   ${isActive(m)?whatsapp+button("edit","EDITAR"):""}
+   ${button("duplicate","DUPLICAR")}
+   ${isActive(m)?button("sent","ENVIADO")+button("cancel","CANCELAR"):""}
+   ${m.cancelled?button("restore","RESTAURAR"):""}
+   ${button("delete","ELIMINAR","danger")}
   </div>
  </article>`;
 }
 
 function renderDashboard(){
- const active=messages.filter(m=>!m.sent&&!m.cancelled);
+ const active=messages.filter(isActive);
  $("stat-pending").textContent=active.filter(m=>!isOverdue(m)).length;
  $("stat-sent").textContent=messages.filter(m=>m.sent).length;
  $("stat-overdue").textContent=active.filter(isOverdue).length;
  $("stat-contacts").textContent=contacts.length;
  const next=active.filter(m=>!isOverdue(m)).sort((a,b)=>timestamp(a)-timestamp(b))[0];
- $("next-message").innerHTML=next?messageCard(next):
-  '<div class="card empty">No hay transmisiones próximas.<br>Programa tu próximo mensaje.</div>';
+ $("next-message").innerHTML=next?messageCard(next):'<div class="card empty">No hay transmisiones próximas.<br>Programa tu próximo mensaje.</div>';
 }
-
 function renderQueue(){
  const query=$("search").value.trim().toLowerCase();
  const filter=$("filter").value;
- const sorted=[...messages].sort((a,b)=>timestamp(a)-timestamp(b));
- const result=sorted.filter(m=>{
+ const result=messages.filter(m=>{
   const matches=(m.name+" "+m.phone+" "+m.message).toLowerCase().includes(query);
   const status=m.sent?"sent":m.cancelled?"cancelled":isOverdue(m)?"overdue":"pending";
-  return matches&&(filter==="all"||filter===status);
+  const group=isActive(m)?"active":"history";
+  return matches&&(filter==="all"||filter===status||filter===group);
  });
- $("queue-list").innerHTML=result.length?result.map(messageCard).join(""):
-  '<div class="card empty">No se encontraron mensajes.</div>';
+ const resolved=m=>(m.sent?m.sentAt:m.cancelledAt)||timestamp(m);
+ const active=result.filter(isActive).sort((a,b)=>timestamp(a)-timestamp(b));
+ const history=result.filter(m=>!isActive(m)).sort((a,b)=>resolved(b)-resolved(a));
+ const block=(title,list)=>list.length?`<h2>${title} (${list.length})</h2>`+list.map(messageCard).join(""):"";
+ $("queue-list").innerHTML=result.length?block("ACTIVOS",active)+block("HISTORIAL",history):'<div class="card empty">No se encontraron mensajes.</div>';
+ document.querySelectorAll("[data-view]").forEach(b=>{
+  const on=b.dataset.view===filter;
+  b.classList.toggle("on",on);
+  b.setAttribute("aria-pressed",on);
+ });
 }
-
 function renderContacts(){
  const q=$("contact-search").value.trim().toLowerCase();
  const result=contacts.filter(c=>(c.name+" "+c.phone).toLowerCase().includes(q));
  $("contacts-list").innerHTML=result.length?result.map(c=>`
   <div class="item contactrow">
-   <div class="avatar">${escapeHTML(c.name.slice(0,1).toUpperCase()||"•")}</div>
+   <div class="avatar">${escapeHTML(Array.from(c.name)[0]?.toUpperCase()||"•")}</div>
    <div class="contactinfo"><strong>${escapeHTML(c.name)}</strong><small>${escapeHTML(c.phone)}</small></div>
    <button class="btn secondary" data-contact-edit="${escapeHTML(c.id)}">USAR</button>
-   <button class="btn danger" data-contact-delete="${escapeHTML(c.id)}">×</button>
-  </div>`).join(""):'<div class="card empty">Todavía no tienes contactos guardados.</div>';
+   <button class="btn danger" data-contact-delete="${escapeHTML(c.id)}" aria-label="Eliminar contacto">×</button>
+  </div>`).join(""):'<div class="card empty">'+(contacts.length?"Ningún contacto coincide.":"Todavía no tienes contactos guardados.")+'</div>';
 }
-
 function renderContactSelect(){
  const selected=$("contact-select").value;
- $("contact-select").innerHTML='<option value="">Elegir contacto...</option>'+
- contacts.map(c=>`<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)} · ${escapeHTML(c.phone)}</option>`).join("");
- $("contact-select").value=selected;
+ $("contact-select").innerHTML='<option value="">Elegir contacto...</option>'+contacts.map(c=>`<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)} · ${escapeHTML(c.phone)}</option>`).join("");
+ $("contact-select").value=contacts.some(c=>c.id===selected)?selected:"";
 }
-
+const signature=()=>messages.map(m=>m.id+statusOf(m).label).join("|");
 function renderAll(){
+ lastSignature=signature();
  renderDashboard();
  renderQueue();
  renderContacts();
  renderContactSelect();
  $("storage-info").textContent=messages.length+" mensajes · "+contacts.length+" contactos guardados en este navegador.";
+ $("undo-import").classList.toggle("hidden",store(UNDO_KEY)===null);
 }
 
 function resetForm(){
@@ -497,32 +435,21 @@ function resetForm(){
  $("date").value=nowParts().date;
  $("time").value="09:00";
 }
-
-function editMessage(id){
- const m=messages.find(x=>x.id===id);
- if(!m)return;
+function editMessage(m){
+ resetForm();
  $("edit-id").value=m.id;
- $("name").value=m.name;
- $("phone").value=m.phone;
- $("message").value=m.message;
- $("date").value=m.date;
- $("time").value=m.time;
+ ["name","phone","message","date","time"].forEach(k=>$(k).value=m[k]);
  document.querySelector(`input[name="mode"][value="${m.mode}"]`).checked=true;
  $("form-heading").textContent="✎ EDITAR TRANSMISIÓN";
  $("submit-message").textContent="GUARDAR CAMBIOS";
  $("cancel-edit").classList.remove("hidden");
  showPage("compose");
 }
-
-$("cancel-edit").addEventListener("click",()=>{
- resetForm();notify("Edición cancelada.");
-});
-
+$("cancel-edit").addEventListener("click",()=>{resetForm();notify("Edición cancelada.")});
 $("contact-select").addEventListener("change",()=>{
  const c=contacts.find(x=>x.id===$("contact-select").value);
  if(c){$("name").value=c.name;$("phone").value=c.phone}
 });
-
 $("message-form").addEventListener("submit",e=>{
  e.preventDefault();
  const name=$("name").value.trim();
@@ -533,18 +460,15 @@ $("message-form").addEventListener("submit",e=>{
  const mode=document.querySelector('input[name="mode"]:checked').value;
  if(!validPhone(phone)){notify("Revisa el número internacional.");return}
  if(!message||!date||!time){notify("Completa todos los campos obligatorios.");return}
- const scheduled=new Date(date+"T"+time+":00").getTime();
- if(!Number.isFinite(scheduled)){notify("Fecha u hora inválida.");return}
+ if(!Number.isFinite(timestamp({date,time}))){notify("Fecha u hora inválida.");return}
  const id=$("edit-id").value;
- if(id){
-  const m=messages.find(x=>x.id===id);
-  if(m)Object.assign(m,{name,phone,message,date,time,mode});
-  notify("Transmisión actualizada.");
- }else{
-  messages.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,phone,message,date,time,mode,sent:false,cancelled:false,createdAt:Date.now()});
-  notify("Mensaje programado correctamente.");
- }
- saveData();
+ const m=messages.find(x=>x.id===id);
+ if(id&&!m){notify("Ese mensaje ya no existe.");resetForm();return}
+ if(date<nowParts().date&&(!m||m.date!==date)){notify("Elige una fecha de hoy en adelante.");return}
+ if(m)Object.assign(m,{name,phone,message,date,time,mode});
+ else messages.push(normalizeMessage({name,phone,message,date,time,mode}));
+ if(!saveData())return;
+ notify(m?"Transmisión actualizada.":"Mensaje programado correctamente.");
  resetForm();
  showPage("queue");
 });
@@ -554,17 +478,17 @@ $("add-contact").addEventListener("click",()=>{
  const phone=cleanPhone($("contact-phone").value);
  if(!name||!validPhone(phone)){notify("Comprueba el nombre y el número.");return}
  if(contacts.some(c=>c.phone===phone)){notify("Ese número ya está guardado.");return}
- contacts.push({id:String(Date.now()+Math.random()),name,phone});
+ contacts.push({id:newId(),name,phone});
+ if(!saveData())return;
  $("contact-name").value="";
  $("contact-phone").value="";
- saveData();
  notify("Contacto guardado.");
 });
 
 $("search").addEventListener("input",renderQueue);
 $("filter").addEventListener("change",renderQueue);
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{$("filter").value=b.dataset.view;renderQueue()}));
 $("contact-search").addEventListener("input",renderContacts);
-
 $("queue-list").addEventListener("click",handleMessageAction);
 $("next-message").addEventListener("click",handleMessageAction);
 
@@ -573,105 +497,140 @@ function handleMessageAction(e){
  if(!btn)return;
  const m=messages.find(x=>x.id===btn.dataset.id);
  if(!m)return;
+ const done=text=>{if(saveData())notify(text)};
  switch(btn.dataset.action){
-  case "open":
-   if(!validPhone(m.phone)){notify("Número inválido.");return}
-   window.open("https://wa.me/"+m.phone+"?text="+encodeURIComponent(m.message),"_blank");
-   break;
-  case "edit":editMessage(m.id);break;
+  case "invalid":notify("Número inválido.");break;
+  case "edit":editMessage(m);break;
   case "duplicate":
-   messages.push({...m,id:String(Date.now()+Math.random()),sent:false,cancelled:false,createdAt:Date.now()});
-   saveData();notify("Mensaje duplicado.");break;
+   messages.push({...m,id:newId(),sent:false,cancelled:false,sentAt:0,cancelledAt:0,remindedFor:"",createdAt:Date.now()});
+   done("Mensaje duplicado.");break;
   case "sent":
-   if(confirm("¿Confirmas que enviaste este mensaje en WhatsApp?")){
-    m.sent=true;saveData();notify("Marcado como enviado.");
-   }break;
+   if(confirm("¿Confirmas que enviaste este mensaje en WhatsApp?")){m.sent=true;m.sentAt=Date.now();done("Marcado como enviado.")}
+   break;
   case "cancel":
-   if(confirm("¿Cancelar este mensaje programado?")){
-    m.cancelled=true;saveData();notify("Mensaje cancelado.");
-   }break;
+   if(confirm("¿Cancelar este mensaje programado? Se conservará en el historial.")){m.cancelled=true;m.cancelledAt=Date.now();done("Mensaje guardado en el historial.")}
+   break;
+  case "restore":
+   m.cancelled=false;m.cancelledAt=0;m.remindedFor="";done("Mensaje restaurado.");break;
   case "delete":
-   if(confirm("¿Eliminar este mensaje definitivamente?")){
-    messages=messages.filter(x=>x.id!==m.id);
-    saveData();notify("Mensaje eliminado.");
-   }break;
+   if(confirm(m.cancelled?"Este cancelado se borrará del historial para siempre. ¿Eliminar?":"¿Eliminar este mensaje definitivamente?")){
+    messages=messages.filter(x=>x.id!==m.id);done("Mensaje eliminado.");
+   }
+   break;
  }
 }
 
 $("contacts-list").addEventListener("click",e=>{
  const del=e.target.closest("[data-contact-delete]");
  const use=e.target.closest("[data-contact-edit]");
- if(del){
-  if(confirm("¿Eliminar este contacto?")){
-   contacts=contacts.filter(c=>c.id!==del.dataset.contactDelete);
-   saveData();notify("Contacto eliminado.");
-  }
+ if(del&&confirm("¿Eliminar este contacto?")){
+  contacts=contacts.filter(c=>c.id!==del.dataset.contactDelete);
+  if(saveData())notify("Contacto eliminado.");
  }
  if(use){
   const c=contacts.find(x=>x.id===use.dataset.contactEdit);
   if(c){
    $("name").value=c.name;$("phone").value=c.phone;
-   showPage("compose");notify("Contacto añadido al formulario.");
+   showPage("compose");$("contact-select").value=c.id;
+   notify("Contacto añadido al formulario.");
   }
  }
 });
 
-$("export").addEventListener("click",()=>{
- const backup={app:"MESSAGE CONTROL",version:2,exportedAt:new Date().toISOString(),messages,contacts};
- const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
+$("export").addEventListener("click",async()=>{
+ const backup={app:"MESSAGE CONTROL",version:2.1,exportedAt:new Date().toISOString(),messages,contacts};
+ const filename="message-control-backup-"+nowParts().date+".json";
+ const json=JSON.stringify(backup,null,2);
+ try{
+  const file=new File([json],filename,{type:"application/json"});
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file]});
+   notify("Copia compartida.");
+   return;
+  }
+ }catch(e){if(e.name==="AbortError")return}
+ const url=URL.createObjectURL(new Blob([json],{type:"application/json"}));
  const a=document.createElement("a");
- a.href=url;a.download="message-control-backup.json";
+ a.href=url;a.download=filename;
  document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
  notify("Copia de seguridad preparada.");
 });
 
+function validateBackup(data){
+ if(!isObject(data)||!Array.isArray(data.messages)||!Array.isArray(data.contacts))return false;
+ if(data.app&&data.app!=="MESSAGE CONTROL")return false;
+ if(data.messages.length>10000||data.contacts.length>10000)return false;
+ return data.messages.every(m=>isObject(m)&&typeof m.message==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(m.date)&&/^\d{2}:\d{2}(:\d{2})?$/.test(m.time)&&Number.isFinite(timestamp(m)))
+  &&data.contacts.every(c=>isObject(c)&&typeof c.name==="string"&&typeof c.phone==="string");
+}
+function replaceData(data){
+ apply(data);
+ const ok=saveData();
+ if(ok)resetForm();
+ return ok;
+}
 $("import").addEventListener("click",async()=>{
  const file=$("import-file").files[0];
  if(!file){notify("Selecciona un archivo JSON.");return}
+ if(file.size>MAX_IMPORT){notify("El archivo supera los 5 MB.");return}
  try{
   const data=JSON.parse(await file.text());
-  if(!data||!Array.isArray(data.messages)||!Array.isArray(data.contacts))throw Error("Formato");
-  if(!confirm("La importación reemplazará los datos actuales. ¿Continuar?"))return;
-  messages=data.messages;
-  contacts=data.contacts;
-  saveData();
-  notify("Copia restaurada.");
- }catch(e){notify("No se pudo leer esa copia de seguridad.")}
+  if(!validateBackup(data))throw Error("Formato");
+  if(!confirm(`La copia tiene ${data.messages.length} mensajes y ${data.contacts.length} contactos. Reemplazará los datos actuales. ¿Continuar?`))return;
+  try{localStorage.setItem(UNDO_KEY,JSON.stringify({messages,contacts}))}
+  catch(e){notify("No hay espacio para proteger los datos actuales. No se importó nada.");return}
+  if(replaceData(data)){$("import-file").value="";notify("Copia restaurada.")}
+ }catch(e){notify("El archivo no es una copia válida. No se cambió nada.")}
+});
+$("undo-import").addEventListener("click",()=>{
+ if(!confirm("Se recuperarán los datos anteriores a la importación y se perderán los cambios hechos después. ¿Continuar?"))return;
+ try{
+  if(replaceData(JSON.parse(store(UNDO_KEY)))){localStorage.removeItem(UNDO_KEY);renderAll();notify("Importación deshecha.")}
+ }catch(e){notify("No se pudo deshacer la importación.")}
 });
 
 $("clear-data").addEventListener("click",()=>{
- if(confirm("¿Borrar TODOS los mensajes y contactos de este navegador? Esta acción no se puede deshacer.")){
-  messages=[];contacts=[];saveData();notify("Datos eliminados.");
- }
+ if(!confirm("¿Borrar TODOS los mensajes y contactos de este navegador, incluido el historial? Esta acción no se puede deshacer."))return;
+ try{
+  [UNDO_KEY,DAMAGED_KEY,OLD_KEY].forEach(k=>localStorage.removeItem(k));
+ }catch(e){}
+ locked=false;
+ messages=[];contacts=[];
+ if(saveData()){resetForm();notify("Datos eliminados.")}
 });
 
 $("test-reminder").addEventListener("click",()=>{
  alert("MESSAGE CONTROL: este es un aviso de prueba. Para recibir recordatorios, mantén la aplicación abierta.");
 });
 
+/* Un solo aviso por cada fecha y hora programada */
 function checkReminders(){
- const now=Date.now();
- messages.forEach(m=>{
-  if(m.sent||m.cancelled||m.reminded)return;
-  if(timestamp(m)<=now){
-   m.reminded=true;
-   try{localStorage.setItem(KEY,JSON.stringify({messages,contacts}))}catch(e){}
-   notify("Recordatorio: mensaje pendiente para "+(m.name||m.phone));
-  }
- });
- renderDashboard();
- renderQueue();
+ if(document.hidden)return;
+ const due=messages.filter(m=>isActive(m)&&timestamp(m)<=Date.now()&&m.remindedFor!==slot(m));
+ if(due.length){
+  due.forEach(m=>m.remindedFor=slot(m));
+  persist();
+  notify(due.length===1?"Recordatorio: mensaje pendiente para "+(due[0].name||due[0].phone):"Tienes "+due.length+" mensajes vencidos. Revísalos en Cola.");
+ }
+ if(signature()!==lastSignature)renderAll();
 }
 
-const initial=nowParts();
-$("date").min=initial.date;
-$("date").value=initial.date;
-$("time").value="09:00";
+/* Oculta la barra inferior mientras el teclado está abierto */
+const typingField=el=>el&&el.matches("textarea,input:not([type=radio]):not([type=file]):not([type=date]):not([type=time])");
+document.addEventListener("focusin",e=>document.body.classList.toggle("typing",typingField(e.target)&&matchMedia("(pointer:coarse)").matches));
+document.addEventListener("focusout",()=>setTimeout(()=>{if(!typingField(document.activeElement))document.body.classList.remove("typing")},100));
+/* Activa el estado :active en Safari de iOS */
+document.addEventListener("touchstart",()=>{},{passive:true});
+document.addEventListener("visibilitychange",checkReminders);
+window.addEventListener("pageshow",checkReminders);
+/* Evita que dos pestañas se sobrescriban */
+window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null){messages=[];contacts=[];load();renderAll()}});
 
-migrate();
+load();
+resetForm();
 renderAll();
+checkReminders();
 setInterval(checkReminders,15000);
 </script>
 </body>
