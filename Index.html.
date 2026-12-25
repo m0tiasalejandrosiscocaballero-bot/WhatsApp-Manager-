@@ -189,9 +189,10 @@ body.typing .bottomnav{display:none}
   <button class="btn primary full" id="export">↓ EXPORTAR COPIA DE SEGURIDAD</button>
   <div class="notice">La copia no está cifrada: contiene teléfonos y mensajes. Guárdala en un lugar privado.</div>
   <label for="import-file">Restaurar una copia de seguridad</label>
-  <input type="file" id="import-file" accept=".json,application/json">
+  <input type="file" id="import-file" accept=".json,application/json,text/plain">
   <button class="btn secondary full" id="import">↑ IMPORTAR COPIA</button>
   <button class="btn secondary full hidden" id="undo-import">↶ DESHACER ÚLTIMA IMPORTACIÓN</button>
+  <button class="btn secondary full hidden" id="export-rescue">↓ EXPORTAR COPIAS APARTADAS</button>
  </div>
  <div class="card">
   <h3>ALMACENAMIENTO</h3>
@@ -232,20 +233,36 @@ let contacts=[];
 let toastTimer=null;
 let lastSignature="";
 let locked=false;
+let damaged=false;
+let baseRaw=null;
+let editBase="";
+const shown=new Set();
+const failed=new Map();
+const PROBE_KEY=KEY+"-probe";
+let afterToast=null;
+const RETRY_NOTICE=5*60*1000;
+const SWAP_KEY=DAMAGED_KEY+"-swap";
 
 function store(key){try{return localStorage.getItem(key)}catch(e){return null}}
+function readRaw(){try{return {ok:true,raw:localStorage.getItem(KEY)}}catch(e){return {ok:false,raw:null}}}
 function cleanPhone(value){return String(value||"").replace(/\D/g,"")}
 function validPhone(value){return value.length>=8&&value.length<=15}
 function newId(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)}
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function notify(text){
+/* onShown solo se ejecuta si el aviso permanece visible hasta el final */
+function notify(text,onShown){
  const el=$("toast");
  el.textContent=text;
  el.style.display="block";
+ afterToast=onShown||null;
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>el.style.display="none",Math.max(2800,text.length*60));
+ toastTimer=setTimeout(()=>{
+  el.style.display="none";
+  const done=afterToast;afterToast=null;
+  if(done&&!document.hidden)done();
+ },Math.max(2800,text.length*60));
 }
 function nowParts(){
  const d=new Date();
@@ -288,38 +305,62 @@ function apply(data){
  messages=uniqueIds(data.messages.filter(isObject).map(normalizeMessage));
  contacts=uniqueIds((Array.isArray(data.contacts)?data.contacts:[]).filter(isObject).map(normalizeContact));
 }
-function persist(){
- if(locked)return false;
- try{localStorage.setItem(KEY,JSON.stringify({messages,contacts}));return true}
- catch(e){return false}
+const serialize=()=>JSON.stringify({messages,contacts});
+function parseData(raw){
+ const data=JSON.parse(raw);
+ if(!isObject(data)||!Array.isArray(data.messages)||!data.messages.every(isObject))throw Error("Formato");
+ if(data.contacts!==undefined&&(!Array.isArray(data.contacts)||!data.contacts.every(isObject)))throw Error("Formato");
+ const plain=x=>["id","name","phone","message","date","time"].every(k=>x[k]==null||typeof x[k]==="string"||typeof x[k]==="number");
+ if(![...data.messages,...(data.contacts||[])].every(plain))throw Error("Formato");
+ return data;
 }
+/* Copias apartadas: nunca se sobrescribe una con otra distinta */
+function rescueKeys(){
+ try{return Object.keys(localStorage).filter(k=>k.startsWith(DAMAGED_KEY))}catch(e){return []}
+}
+function keepRescue(raw){
+ if(rescueKeys().some(k=>localStorage.getItem(k)===raw))return;
+ const key=localStorage.getItem(DAMAGED_KEY)===null?DAMAGED_KEY:DAMAGED_KEY+"-"+Date.now();
+ localStorage.setItem(key,raw);
+}
+/* Si no se puede leer o entender lo guardado, queda en solo lectura: no escribe nada */
 function load(){
- const raw=store(KEY);
- if(raw!==null){
-  try{
-   const data=JSON.parse(raw);
-   if(!data||!Array.isArray(data.messages))throw Error("Formato");
-   apply(data);
-  }catch(e){
-   /* Nunca sobrescribir datos dañados sin guardar antes una copia */
-   try{localStorage.setItem(DAMAGED_KEY,raw)}catch(err){locked=true}
-   messages=[];contacts=[];
-   notify("Los datos guardados estaban dañados. Se apartó una copia sin borrarla.");
-  }
+ const r=readRaw();
+ locked=false;damaged=false;
+ if(!r.ok){locked=true;notify("Almacenamiento no disponible. No se guardará ningún cambio.");return}
+ baseRaw=r.raw;
+ if(r.raw!==null){
+  try{apply(parseData(r.raw))}
+  catch(e){locked=damaged=true;messages=[];contacts=[];notify("Datos dañados: no se han tocado. Expórtalos desde Ajustes.")}
   return;
  }
+ messages=[];contacts=[];
  try{
   const old=JSON.parse(store(OLD_KEY)||"[]");
-  if(Array.isArray(old)&&old.length){apply({messages:old,contacts:[]});persist()}
- }catch(e){notify("No se pudieron leer los datos de la versión 1.")}
+  if(Array.isArray(old)&&old.length){
+   apply({messages:old,contacts:[]});
+   localStorage.setItem(KEY,serialize());baseRaw=serialize();
+  }
+ }catch(e){notify("Los datos de la versión 1 no se pudieron leer o guardar. Siguen intactos.")}
 }
-function saveData(){
- const ok=persist();
- if(!ok){
-  const raw=store(KEY);
-  try{apply(raw?JSON.parse(raw):{messages:[],contacts:[]})}catch(e){}
-  notify("No se pudieron guardar los cambios. Comprueba el espacio disponible.");
- }
+function sync(){load();renderAll()}
+/* Detecta si otra pestaña escribió después de nuestra última lectura */
+function isStale(){
+ const r=readRaw();
+ return !r.ok||r.raw!==baseRaw;
+}
+function write(raw){
+ localStorage.setItem(KEY,raw);
+ baseRaw=raw;
+}
+/* Todo cambio pasa por aquí: o se guarda completo o no se aplica */
+function commit(change){
+ if(locked){notify("Solo lectura: no se puede guardar.");return false}
+ if(isStale()){sync();notify("Los datos cambiaron en otra pestaña. Ya están actualizados; repite la acción.");return false}
+ const before=serialize();
+ let ok=true;
+ try{change();write(serialize())}
+ catch(e){apply(JSON.parse(before));ok=false;notify("No se guardó el cambio: almacenamiento lleno o no disponible.")}
  renderAll();
  return ok;
 }
@@ -353,7 +394,7 @@ function messageCard(m){
  const s=statusOf(m),id=escapeHTML(m.id);
  const button=(action,label,cls="secondary")=>`<button class="btn ${cls}" data-action="${action}" data-id="${id}">${label}</button>`;
  const whatsapp=validPhone(m.phone)
-  ?`<a class="btn primary" href="https://wa.me/${m.phone}?text=${encodeURIComponent(m.message.toWellFormed?m.message.toWellFormed():m.message)}" target="_blank" rel="noopener noreferrer">WHATSAPP</a>`
+  ?`<a class="btn primary" href="https://wa.me/${m.phone}?text=${encodeURIComponent(m.message.replace(/\p{Surrogate}/gu,"\uFFFD"))}" target="_blank" rel="noopener noreferrer">WHATSAPP</a>`
   :button("invalid","WHATSAPP","primary");
  return `<article class="item">
   <div class="itemtop"><span class="who">${escapeHTML(m.name||m.phone)}</span><span class="when">${escapeHTML(m.date)} · ${escapeHTML(m.time)}</span></div>
@@ -424,9 +465,13 @@ function renderAll(){
  renderContactSelect();
  $("storage-info").textContent=messages.length+" mensajes · "+contacts.length+" contactos guardados en este navegador.";
  $("undo-import").classList.toggle("hidden",store(UNDO_KEY)===null);
+ $("export-rescue").classList.toggle("hidden",!rescueKeys().length);
+ if(locked)$("storage-info").textContent=damaged?"Datos dañados: solo lectura. Exporta, importa una copia o borra los datos.":"Almacenamiento no disponible: solo lectura.";
 }
 
+const editable=m=>JSON.stringify([m.name,m.phone,m.message,m.date,m.time,m.mode,m.sent,m.cancelled]);
 function resetForm(){
+ editBase="";
  $("message-form").reset();
  $("edit-id").value="";
  $("form-heading").textContent="＋ NUEVA TRANSMISIÓN";
@@ -438,6 +483,7 @@ function resetForm(){
 function editMessage(m){
  resetForm();
  $("edit-id").value=m.id;
+ editBase=editable(m);
  ["name","phone","message","date","time"].forEach(k=>$(k).value=m[k]);
  document.querySelector(`input[name="mode"][value="${m.mode}"]`).checked=true;
  $("form-heading").textContent="✎ EDITAR TRANSMISIÓN";
@@ -462,12 +508,21 @@ $("message-form").addEventListener("submit",e=>{
  if(!message||!date||!time){notify("Completa todos los campos obligatorios.");return}
  if(!Number.isFinite(timestamp({date,time}))){notify("Fecha u hora inválida.");return}
  const id=$("edit-id").value;
+ if(!locked&&isStale())sync();
  const m=messages.find(x=>x.id===id);
- if(id&&!m){notify("Ese mensaje ya no existe.");resetForm();return}
+ if(id&&(!m||editable(m)!==editBase)){notify("Este mensaje cambió en otra pestaña. Cancela la edición y ábrelo de nuevo.");return}
  if(date<nowParts().date&&(!m||m.date!==date)){notify("Elige una fecha de hoy en adelante.");return}
- if(m)Object.assign(m,{name,phone,message,date,time,mode});
- else messages.push(normalizeMessage({name,phone,message,date,time,mode}));
- if(!saveData())return;
+ const rescheduled=!!m&&timestamp(m)!==timestamp({date,time});
+ const oldKey=m?m.id+"|"+slot(m):"";
+ const wasReminded=!!m&&m.remindedFor===slot(m);
+ const ok=commit(()=>{
+  if(!m){messages.push(normalizeMessage({name,phone,message,date,time,mode}));return}
+  Object.assign(m,{name,phone,message,date,time,mode});
+  if(rescheduled)m.remindedFor="";
+  else if(wasReminded)m.remindedFor=slot(m);
+ });
+ if(!ok)return;
+ if(rescheduled){shown.delete(oldKey);failed.delete(oldKey);shown.delete(id+"|"+date+"T"+time);failed.delete(id+"|"+date+"T"+time)}
  notify(m?"Transmisión actualizada.":"Mensaje programado correctamente.");
  resetForm();
  showPage("queue");
@@ -478,8 +533,7 @@ $("add-contact").addEventListener("click",()=>{
  const phone=cleanPhone($("contact-phone").value);
  if(!name||!validPhone(phone)){notify("Comprueba el nombre y el número.");return}
  if(contacts.some(c=>c.phone===phone)){notify("Ese número ya está guardado.");return}
- contacts.push({id:newId(),name,phone});
- if(!saveData())return;
+ if(!commit(()=>contacts.push({id:newId(),name,phone})))return;
  $("contact-name").value="";
  $("contact-phone").value="";
  notify("Contacto guardado.");
@@ -497,25 +551,22 @@ function handleMessageAction(e){
  if(!btn)return;
  const m=messages.find(x=>x.id===btn.dataset.id);
  if(!m)return;
- const done=text=>{if(saveData())notify(text)};
+ const done=(text,change)=>{if(commit(change))notify(text)};
  switch(btn.dataset.action){
   case "invalid":notify("Número inválido.");break;
   case "edit":editMessage(m);break;
   case "duplicate":
-   messages.push({...m,id:newId(),sent:false,cancelled:false,sentAt:0,cancelledAt:0,remindedFor:"",createdAt:Date.now()});
-   done("Mensaje duplicado.");break;
+   done("Mensaje duplicado.",()=>messages.push({...m,id:newId(),sent:false,cancelled:false,sentAt:0,cancelledAt:0,remindedFor:timestamp(m)<=Date.now()?slot(m):"",createdAt:Date.now()}));break;
   case "sent":
-   if(confirm("¿Confirmas que enviaste este mensaje en WhatsApp?")){m.sent=true;m.sentAt=Date.now();done("Marcado como enviado.")}
+   if(confirm("¿Confirmas que enviaste este mensaje en WhatsApp?"))done("Marcado como enviado.",()=>{m.sent=true;m.sentAt=Date.now()});
    break;
   case "cancel":
-   if(confirm("¿Cancelar este mensaje programado? Se conservará en el historial.")){m.cancelled=true;m.cancelledAt=Date.now();done("Mensaje guardado en el historial.")}
+   if(confirm("¿Cancelar este mensaje programado? Se conservará en el historial."))done("Mensaje guardado en el historial.",()=>{m.cancelled=true;m.cancelledAt=Date.now()});
    break;
   case "restore":
-   m.cancelled=false;m.cancelledAt=0;m.remindedFor="";done("Mensaje restaurado.");break;
+   done("Mensaje restaurado.",()=>{m.cancelled=false;m.cancelledAt=0});break;
   case "delete":
-   if(confirm(m.cancelled?"Este cancelado se borrará del historial para siempre. ¿Eliminar?":"¿Eliminar este mensaje definitivamente?")){
-    messages=messages.filter(x=>x.id!==m.id);done("Mensaje eliminado.");
-   }
+   if(confirm(m.cancelled?"Este cancelado se borrará del historial para siempre. ¿Eliminar?":"¿Eliminar este mensaje definitivamente?"))done("Mensaje eliminado.",()=>{messages=messages.filter(x=>x.id!==m.id)});
    break;
  }
 }
@@ -524,8 +575,7 @@ $("contacts-list").addEventListener("click",e=>{
  const del=e.target.closest("[data-contact-delete]");
  const use=e.target.closest("[data-contact-edit]");
  if(del&&confirm("¿Eliminar este contacto?")){
-  contacts=contacts.filter(c=>c.id!==del.dataset.contactDelete);
-  if(saveData())notify("Contacto eliminado.");
+  if(commit(()=>{contacts=contacts.filter(c=>c.id!==del.dataset.contactDelete)}))notify("Contacto eliminado.");
  }
  if(use){
   const c=contacts.find(x=>x.id===use.dataset.contactEdit);
@@ -537,67 +587,164 @@ $("contacts-list").addEventListener("click",e=>{
  }
 });
 
-$("export").addEventListener("click",async()=>{
- const backup={app:"MESSAGE CONTROL",version:2.1,exportedAt:new Date().toISOString(),messages,contacts};
- const filename="message-control-backup-"+nowParts().date+".json";
- const json=JSON.stringify(backup,null,2);
- try{
-  const file=new File([json],filename,{type:"application/json"});
-  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file]});
-   notify("Copia compartida.");
-   return;
-  }
- }catch(e){if(e.name==="AbortError")return}
+function download(json,filename){
  const url=URL.createObjectURL(new Blob([json],{type:"application/json"}));
  const a=document.createElement("a");
  a.href=url;a.download=filename;
  document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),30000);
- notify("Copia de seguridad preparada.");
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ notify("Copia preparada. Comprueba que aparezca en Archivos o Descargas.");
+}
+async function shareOrDownload(json,filename){
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(ios&&navigator.share&&navigator.canShare){
+  const file=["application/json","text/plain"].map(type=>new File([json],filename,{type})).find(f=>navigator.canShare({files:[f]}));
+  if(file){
+   try{await navigator.share({files:[file]});notify("Copia compartida.");return}
+   catch(e){if(e.name==="AbortError")return}
+  }
+ }
+ download(json,filename);
+}
+$("export-rescue").addEventListener("click",()=>{
+ try{
+  const copies=rescueKeys().map(k=>localStorage.getItem(k));
+  if(!copies.length)return;
+  shareOrDownload(copies.length===1?copies[0]:JSON.stringify({copies},null,2),"message-control-copias-apartadas.json");
+ }catch(e){notify("No se pudieron leer las copias apartadas.")}
+});
+$("export").addEventListener("click",async()=>{
+ if(!locked&&isStale())sync();
+ const backup={app:"MESSAGE CONTROL",version:2.1,exportedAt:new Date().toISOString(),messages,contacts};
+ const filename="message-control-backup-"+nowParts().date+".json";
+ /* Con datos dañados se exporta el contenido original sin modificar */
+ const json=damaged?baseRaw:JSON.stringify(backup,null,2);
+ const problem=damaged?"":validateBackup(backup);
+ if(problem&&!confirm("Esta copia no se podrá importar: "+problem+". ¿Exportarla de todos modos?"))return;
+ await shareOrDownload(json,filename);
 });
 
-function validateBackup(data){
- if(!isObject(data)||!Array.isArray(data.messages)||!Array.isArray(data.contacts))return false;
- if(data.app&&data.app!=="MESSAGE CONTROL")return false;
- if(data.messages.length>10000||data.contacts.length>10000)return false;
- return data.messages.every(m=>isObject(m)&&typeof m.message==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(m.date)&&/^\d{2}:\d{2}(:\d{2})?$/.test(m.time)&&Number.isFinite(timestamp(m)))
-  &&data.contacts.every(c=>isObject(c)&&typeof c.name==="string"&&typeof c.phone==="string");
+/* Devuelve "" si la copia es válida, o el primer problema encontrado */
+function validDate(v){
+ if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+ const d=new Date(v+"T00:00:00Z");
+ return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v;
 }
-function replaceData(data){
- apply(data);
- const ok=saveData();
- if(ok)resetForm();
- return ok;
+const isText=(v,max)=>typeof v==="string"&&v.length<=max;
+const isId=v=>isText(v,100)&&v.length>0;
+const isPhone=v=>typeof v==="string"&&/^\d{8,15}$/.test(v);
+const optional=(v,test)=>v===undefined||test(v);
+const isStamp=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=8640000000000000;
+function messageProblem(m){
+ if(!isObject(m))return "no es un registro";
+ if(!isId(m.id))return "identificador";
+ if(!isText(m.name,70))return "nombre";
+ if(!isPhone(m.phone))return "teléfono";
+ if(!isText(m.message,4000)||!m.message.trim())return "mensaje";
+ if(!validDate(m.date))return "fecha";
+ if(typeof m.time!=="string"||!/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(m.time))return "hora";
+ if(m.mode!=="confirm"&&m.mode!=="auto")return "modalidad";
+ if(typeof m.sent!=="boolean"||!optional(m.cancelled,v=>typeof v==="boolean")||(m.sent&&m.cancelled))return "estado";
+ if(!["createdAt","sentAt","cancelledAt"].every(k=>optional(m[k],isStamp)))return "marca de tiempo";
+ if(!optional(m.reminded,v=>typeof v==="boolean")||!optional(m.remindedFor,v=>isText(v,30)))return "recordatorio";
+ return "";
+}
+function contactProblem(c){
+ if(!isObject(c))return "no es un registro";
+ if(!isId(c.id))return "identificador";
+ if(!isText(c.name,70)||!c.name.trim())return "nombre";
+ if(!isPhone(c.phone))return "teléfono";
+ return "";
+}
+function validateBackup(data){
+ if(!isObject(data)||!Array.isArray(data.messages)||!Array.isArray(data.contacts))return "formato no reconocido";
+ if(!optional(data.app,v=>v==="MESSAGE CONTROL")||!optional(data.version,v=>v===2||v===2.1))return "aplicación o versión no compatible";
+ if(data.messages.length>10000||data.contacts.length>10000)return "demasiados registros";
+ for(const [list,check,label] of [[data.messages,messageProblem,"mensaje"],[data.contacts,contactProblem,"contacto"]]){
+  const ids=new Set();
+  for(let i=0;i<list.length;i++){
+   const problem=check(list[i])||(ids.has(list[i].id)?"identificador repetido":"");
+   if(problem)return label+" "+(i+1)+": "+problem;
+   ids.add(list[i].id);
+  }
+ }
+ return "";
+}
+function readText(file){
+ if(file.text)return file.text();
+ return new Promise((resolve,reject)=>{
+  const r=new FileReader();
+  r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+  r.readAsText(file);
+ });
+}
+function refresh(text){
+ shown.clear();failed.clear();resetForm();sync();notify(text);
 }
 $("import").addEventListener("click",async()=>{
  const file=$("import-file").files[0];
  if(!file){notify("Selecciona un archivo JSON.");return}
  if(file.size>MAX_IMPORT){notify("El archivo supera los 5 MB.");return}
+ let data;
+ try{data=JSON.parse((await readText(file)).replace(/^\uFEFF/,""))}
+ catch(e){notify("No se pudo leer el JSON. No se cambió nada.");return}
+ const problem=validateBackup(data);
+ if(problem){notify("Copia rechazada ("+problem+"). No se cambió nada.");return}
+ if(locked&&!damaged){notify("Almacenamiento no disponible. No se importó nada.");return}
+ if(!confirm(`La copia tiene ${data.messages.length} mensajes y ${data.contacts.length} contactos. Reemplazará los datos actuales. ¿Continuar?`))return;
+ if(isStale()){sync();notify("Los datos cambiaron en otra pestaña. Vuelve a importar.");return}
+ const next=JSON.stringify({messages:data.messages.map(normalizeMessage),contacts:data.contacts.map(normalizeContact)});
+ /* Repetir la misma copia no debe reemplazar el punto de deshacer */
+ if(!damaged&&next===serialize()){notify("La copia coincide con los datos actuales. No se cambió nada.");return}
+ let previousUndo=null,undoWritten=false;
  try{
-  const data=JSON.parse(await file.text());
-  if(!validateBackup(data))throw Error("Formato");
-  if(!confirm(`La copia tiene ${data.messages.length} mensajes y ${data.contacts.length} contactos. Reemplazará los datos actuales. ¿Continuar?`))return;
-  try{localStorage.setItem(UNDO_KEY,JSON.stringify({messages,contacts}))}
-  catch(e){notify("No hay espacio para proteger los datos actuales. No se importó nada.");return}
-  if(replaceData(data)){$("import-file").value="";notify("Copia restaurada.")}
- }catch(e){notify("El archivo no es una copia válida. No se cambió nada.")}
+  previousUndo=localStorage.getItem(UNDO_KEY);
+  if(damaged)keepRescue(baseRaw);
+  else{localStorage.setItem(UNDO_KEY,baseRaw??serialize());undoWritten=true}
+  write(next);
+ }catch(e){
+  if(undoWritten){
+   try{previousUndo===null?localStorage.removeItem(UNDO_KEY):localStorage.setItem(UNDO_KEY,previousUndo)}catch(err){}
+  }
+  notify("No hay espacio o almacenamiento. No se importó nada.");return;
+ }
+ $("import-file").value="";
+ refresh("Copia restaurada.");
 });
 $("undo-import").addEventListener("click",()=>{
- if(!confirm("Se recuperarán los datos anteriores a la importación y se perderán los cambios hechos después. ¿Continuar?"))return;
+ if(locked&&!damaged){notify("Almacenamiento no disponible. No se cambió nada.");return}
+ if(!confirm("Se recuperarán los datos anteriores a la importación. Los actuales quedarán guardados: pulsa de nuevo para volver a ellos. ¿Continuar?"))return;
+ if(isStale()){sync();notify("Los datos cambiaron en otra pestaña. Revísalos antes de deshacer.");return}
+ const current=baseRaw??serialize();
+ let previous;
  try{
-  if(replaceData(JSON.parse(store(UNDO_KEY)))){localStorage.removeItem(UNDO_KEY);renderAll();notify("Importación deshecha.")}
- }catch(e){notify("No se pudo deshacer la importación.")}
+  previous=localStorage.getItem(UNDO_KEY);
+  parseData(previous);
+  /* Primero se asegura una copia de lo actual */
+  if(damaged)keepRescue(current);else localStorage.setItem(SWAP_KEY,current);
+  write(previous);
+ }catch(e){
+  try{localStorage.removeItem(SWAP_KEY)}catch(err){}
+  notify("No se pudo deshacer. No se cambió nada.");return;
+ }
+ if(!damaged){
+  try{
+   localStorage.removeItem(UNDO_KEY);
+   localStorage.setItem(UNDO_KEY,current);
+   localStorage.removeItem(SWAP_KEY);
+  }catch(e){refresh("Importación deshecha. Los datos reemplazados están en Copias apartadas.");return}
+ }
+ refresh("Importación deshecha.");
 });
 
 $("clear-data").addEventListener("click",()=>{
  if(!confirm("¿Borrar TODOS los mensajes y contactos de este navegador, incluido el historial? Esta acción no se puede deshacer."))return;
+ if(!damaged&&isStale()){sync();notify("Los datos cambiaron en otra pestaña. Revísalos antes de borrar.");return}
  try{
-  [UNDO_KEY,DAMAGED_KEY,OLD_KEY].forEach(k=>localStorage.removeItem(k));
- }catch(e){}
- locked=false;
- messages=[];contacts=[];
- if(saveData()){resetForm();notify("Datos eliminados.")}
+  write(JSON.stringify({messages:[],contacts:[]}));
+  [UNDO_KEY,OLD_KEY,...rescueKeys()].forEach(k=>localStorage.removeItem(k));
+  refresh("Datos eliminados.");
+ }catch(e){notify("No se pudieron borrar los datos: almacenamiento no disponible.")}
 });
 
 $("test-reminder").addEventListener("click",()=>{
@@ -605,15 +752,48 @@ $("test-reminder").addEventListener("click",()=>{
 });
 
 /* Un solo aviso por cada fecha y hora programada */
+const reminderKey=m=>m.id+"|"+slot(m);
+const pendingReminder=m=>isActive(m)&&timestamp(m)<=Date.now()&&m.remindedFor!==slot(m)&&!shown.has(reminderKey(m));
+/* Prueba si hay espacio sin tocar los datos reales */
+function canSave(){
+ if(locked)return false;
+ try{localStorage.setItem(PROBE_KEY,serialize()+" ".repeat(200));localStorage.removeItem(PROBE_KEY);return true}
+ catch(e){return false}
+}
+/* Se llama cuando el aviso ya se mostró: guarda y solo entonces lo da por atendido */
+function markShown(keys){
+ if(!locked&&isStale())sync();
+ const list=messages.filter(m=>keys.includes(reminderKey(m))&&pendingReminder(m));
+ if(!list.length)return;
+ let saved=false;
+ if(!locked){
+  const before=serialize();
+  try{list.forEach(m=>m.remindedFor=slot(m));write(serialize());saved=true}
+  catch(e){apply(JSON.parse(before))}
+ }
+ list.forEach(m=>{
+  const key=m.id+"|"+slot(m);
+  if(saved){shown.add(key);failed.delete(key)}
+  else failed.set(key,Date.now());
+ });
+ if(!saved)notify("No se pudo guardar el aviso. Se reintentará.");
+ renderAll();
+}
 function checkReminders(){
  if(document.hidden)return;
- const due=messages.filter(m=>isActive(m)&&timestamp(m)<=Date.now()&&m.remindedFor!==slot(m));
- if(due.length){
-  due.forEach(m=>m.remindedFor=slot(m));
-  persist();
-  notify(due.length===1?"Recordatorio: mensaje pendiente para "+(due[0].name||due[0].phone):"Tienes "+due.length+" mensajes vencidos. Revísalos en Cola.");
- }
+ if(!locked&&isStale())sync();
  if(signature()!==lastSignature)renderAll();
+ /* No pisa otro mensaje en pantalla: lo intenta en el siguiente ciclo */
+ if($("toast").style.display==="block")return;
+ let due=messages.filter(pendingReminder);
+ const now=Date.now();
+ const waiting=m=>failed.has(reminderKey(m))&&now-failed.get(reminderKey(m))<RETRY_NOTICE;
+ /* Con el almacenamiento recuperado no se espera a los 5 minutos */
+ if(due.some(waiting)&&!canSave())due=due.filter(m=>!waiting(m));
+ if(!due.length)return;
+ const keys=due.map(reminderKey);
+ const text=due.length===1?"Recordatorio: mensaje pendiente para "+(due[0].name||due[0].phone):"Tienes "+due.length+" mensajes vencidos. Revísalos en Cola.";
+ notify(text,()=>markShown(keys));
 }
 
 /* Oculta la barra inferior mientras el teclado está abierto */
@@ -622,10 +802,10 @@ document.addEventListener("focusin",e=>document.body.classList.toggle("typing",t
 document.addEventListener("focusout",()=>setTimeout(()=>{if(!typingField(document.activeElement))document.body.classList.remove("typing")},100));
 /* Activa el estado :active en Safari de iOS */
 document.addEventListener("touchstart",()=>{},{passive:true});
-document.addEventListener("visibilitychange",checkReminders);
-window.addEventListener("pageshow",checkReminders);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){afterToast=null;$("toast").style.display="none"}else{if(isStale())sync();checkReminders()}});
+window.addEventListener("pageshow",()=>{if(isStale())sync();checkReminders()});
 /* Evita que dos pestañas se sobrescriban */
-window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null){messages=[];contacts=[];load();renderAll()}});
+window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null)sync();else if(e.key===UNDO_KEY)renderAll()});
 
 load();
 resetForm();
